@@ -1,0 +1,62 @@
+services:
+  sonitranslate:
+    image: sonitranslate:latest
+    container_name: sonitranslate_app
+    
+    # GPU Support - NVIDIA RTX 4060 Ti (8GB)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+    # Portas
+    ports:
+      - "7860:7860"
+    
+    # Variáveis de ambiente
+    environment:
+      - YOUR_HF_TOKEN=${HF_TOKEN:-}
+      - CUDA_VISIBLE_DEVICES=0
+      # Otimizações de memória para 8GB VRAM
+      - PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:512
+      - TF_FORCE_GPU_ALLOW_GROWTH=true
+    
+    # Volumes persistentes para vozes personalizadas e outputs
+    volumes:
+      # Vozes personalizadas XTTS
+      - ./_XTTS_:/app/_XTTS_
+      # Modelos RVC
+      - ./weights:/app/weights
+      # Arquivos de saída
+      - ./outputs:/app/outputs
+      # Downloads (modelos baixados)
+      - ./downloads:/app/downloads
+      # Logs
+      - ./logs:/app/logs
+    
+    # Reiniciar automaticamente
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # Configurações de recursos
+    shm_size: '4gb'  # Memória compartilhada para processamento de áudio
+    
+    # Stdin interativo (opcional)
+    stdin_open: true
+    tty: true
+
+# Rede
+networks:
+  default:
+    name: sonitranslate_network
+

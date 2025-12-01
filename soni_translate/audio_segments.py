@@ -136,6 +136,30 @@ def create_translated_audio(
 
         # combined audio as a file
         combined_audio_data = combined_audio.to_audio_segment()
-        combined_audio_data.export(
-            final_file, format="wav"
-        )  # best than ogg, change if the audio is anomalous
+        
+        import os
+        import tempfile
+        
+        # WAV tem limite de 4GB - SEMPRE usar OGG como intermediario
+        # e converter para o formato final com ffmpeg
+        # Isso evita o erro: struct.error: 'L' format requires 0 <= number <= 4294967295
+        
+        logger.info(f"Exportando audio combinado para: {final_file}")
+        
+        # Usar arquivo temporario OGG (sem limite de tamanho)
+        temp_ogg = tempfile.NamedTemporaryFile(suffix='.ogg', delete=False)
+        temp_ogg_path = temp_ogg.name
+        temp_ogg.close()
+        
+        try:
+            # Exportar como OGG primeiro (formato sem limite de 4GB)
+            combined_audio_data.export(temp_ogg_path, format="ogg")
+            logger.info(f"Audio intermediario salvo em: {temp_ogg_path}")
+            
+            # Converter para o formato final usando ffmpeg
+            run_command(f'ffmpeg -y -i "{temp_ogg_path}" "{final_file}"')
+            logger.info(f"Audio final convertido para: {final_file}")
+        finally:
+            # Limpar arquivo temporario
+            if os.path.exists(temp_ogg_path):
+                os.remove(temp_ogg_path)

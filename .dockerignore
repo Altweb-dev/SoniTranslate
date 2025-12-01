@@ -1,0 +1,74 @@
+# Ambiente virtual local
+venv/
+.venv/
+env/
+ENV/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Arquivos temporarios de processamento
+audio/
+audio2/
+clean_song_output/
+outputs/
+downloads/
+logs/
+processed/
+OPENVOICE_MODELS/
+WHISPER_MODELS/
+whisper_api_audio_parts/
+uroman/
+pdf_images/
+
+# Arquivos de midia (serao gerados no container)
+*.mp3
+*.mp4
+*.wav
+*.ogg
+*.mkv
+*.webm
+*.avi
+*.mpg
+*.mov
+*.ogv
+*.wmv
+
+# Legendas
+*.srt
+*.vtt
+*.ass
+
+# Modelos (baixados no container)
+*.pt
+*.pth
+# Manter modelos ONNX da pasta mdx_models
+!mdx_models/*.onnx
+
+# Arquivos de IDE e sistema
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Notebooks (nao necessarios no Docker)
+*.ipynb
+.ipynb_checkpoints/
+
+# Documentacao
+docs/
+README.md
+LICENSE
+
+# Testes
+test/
+test.py
+
